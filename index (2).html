@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>I Have Something For You - Happy Birthday!</title>
+<style>
+:root{--bg:#fff0f4;--card:#fff;--ink:#4a2a35;--soft:#a2677a;--acc:#e8587f;--acc2:#ffd1df;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#241519;--card:#34202a;--ink:#ffe6ee;--soft:#d9a3b5;--acc:#ff7aa0;--acc2:#4a2a38}}
+:root[data-theme="dark"]{--bg:#241519;--card:#34202a;--ink:#ffe6ee;--soft:#d9a3b5;--acc:#ff7aa0;--acc2:#4a2a38}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif}
+button{font:inherit;cursor:pointer}
+#intro{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:opacity .8s,visibility .8s}
+#intro.gone{opacity:0;visibility:hidden}
+#intro h1{font-size:2.2rem;margin:0;font-weight:400;color:var(--acc)}
+#intro p{color:var(--soft);margin:6px 0 28px}
+.env{position:relative;width:240px;height:160px;background:var(--acc);border-radius:8px;cursor:pointer;box-shadow:0 12px 30px rgba(232,88,127,.35);animation:fl 3s ease-in-out infinite}
+.env .flap{position:absolute;top:0;left:0;width:100%;height:100px;background:var(--acc);clip-path:polygon(0 0,100% 0,50% 100%);filter:brightness(.88);transform-origin:top;transition:transform .6s;z-index:3}
+.env .front{position:absolute;inset:0;background:var(--acc);clip-path:polygon(0 0,50% 60%,100% 0,100% 100%,0 100%);z-index:2;filter:brightness(1.08)}
+.env .paper{position:absolute;left:14px;right:14px;top:10px;bottom:10px;background:#fff;border-radius:4px;transition:transform .7s .5s;z-index:1}
+.env .heart{position:absolute;left:50%;top:92px;transform:translate(-50%,-50%);z-index:4;font-size:1.6rem;transition:opacity .3s}
+.env.open{animation:none}.env.open .flap{transform:rotateX(180deg);z-index:0}.env.open .paper{transform:translateY(-70px)}.env.open .heart{opacity:0}
+@keyframes fl{50%{transform:translateY(-8px)}}
+#app{max-width:560px;margin:0 auto;padding:20px 18px 110px}
+.tab{display:none;animation:in .5s}.tab.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.card{background:var(--card);border-radius:20px;padding:26px 22px;box-shadow:0 8px 24px rgba(232,88,127,.15);line-height:1.7}
+h2{font-weight:400;letter-spacing:.15em;color:var(--acc);margin:0 0 14px;font-size:1.3rem}
+.sig{color:var(--soft);font-style:italic;margin-top:14px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:999px;padding:11px 20px;margin:6px 6px 0 0}
+.btn.alt{background:var(--acc2);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+.slot{position:relative;aspect-ratio:1;border-radius:14px;background:var(--acc2);border:2px dashed var(--acc);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--soft);font-size:.9rem;cursor:pointer;text-align:center}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slot.has{border-style:solid;border-color:transparent}
+.slot .x{position:absolute;top:6px;right:6px;z-index:2;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;line-height:1;display:none}
+.slot.has .x{display:block}
+#lb{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;padding:20px}
+#lb.on{display:flex}#lb img{max-width:100%;max-height:100%;border-radius:10px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;gap:6px;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);box-shadow:0 -4px 20px rgba(0,0,0,.08)}
+nav button{flex:1;max-width:130px;border:0;background:transparent;color:var(--soft);padding:8px 4px;border-radius:12px;font-size:.85rem}
+nav button.on{background:var(--acc2);color:var(--acc)}
+#play{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:11;width:42px;height:42px;border-radius:50%;border:0;background:var(--acc);color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:40}
+small{color:var(--soft)}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="intro">
+  <h1>i have something<br>for you.</h1>
+  <p>tap the envelope to open</p>
+  <div class="env" id="env"><div class="paper"></div><div class="front"></div><div class="flap"></div><div class="heart">💌</div></div>
+</div>
+
+<button id="play" title="Putar lagu" aria-label="Putar lagu">♪</button>
+
+<div id="app">
+  <section class="tab on" id="t0">
+    <div class="card">
+      <h2>HAPPY BIRTHDAY</h2>
+      <p>Dear you,</p>
+      <p>Happy birthday! Semoga di hari bertambahnya usiamu ini, langkahmu makin ringan, hatimu makin tenang, dan semua mimpi yang sedang kamu kejar pelan-pelan menemukan jalannya.</p>
+      <p class="sig">special delivery ✨</p>
+      <button class="btn" id="cf1">🎉 Rayakan Lagi</button>
+    </div>
+  </section>
+
+  <section class="tab" id="t1">
+    <div class="card">
+      <small>For Someone Special</small>
+      <h2>Happy Birthday! 🎂</h2>
+      <p>Hai sayanggg, selamat ulang tahun ya! 🌷</p>
+      <p>Hari ini adalah hari yang spesial karena tepat di hari ini seseorang yang luar biasa hadir ke dunia. Terima kasih sudah bertahan, tumbuh, dan menjadi dirimu yang hebat sampai sejauh ini.</p>
+      <p>Semoga di usia yang baru ini, setiap langkahmu selalu dimudahkan, kesehatan dan kebahagiaan selalu menyertai, serta semua hal baik yang diam-diam kamu semogakan segera menjadi nyata.</p>
+      <p>Jangan lupa untuk selalu merayakan dirimu sendiri, sekecil apa pun pencapaiannya. Enjoy your special day to the fullest! ✨</p>
+      <p class="sig">Warmest wishes,<br>Someone who cares ♥</p>
+      <button class="btn" id="cf2">🎉 Rayakan Lagi</button>
+    </div>
+  </section>
+
+  <section class="tab" id="t2">
+    <div class="card">
+      <h2>My love</h2>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section class="tab" id="t3">
+    <div class="card">
+      <h2>LAGU</h2>
+      <p>Tekan tombol di bawah untuk memutar lagu 🎵</p>
+      <button class="btn alt" id="songPlay">▶ Putar / Jeda</button>
+    </div>
+  </section>
+</div>
+
+<div id="lb"><img id="lbImg" alt=""></div>
+
+<nav id="nav">
+  <button class="on" data-t="0">💌<br>Ucapan</button>
+  <button data-t="1">✨<br>Special</button>
+  <button data-t="2">📷<br>Foto</button>
+  <button data-t="3">🎵<br>Lagu</button>
+</nav>
+
+<script>
+const $=s=>document.querySelector(s);
+
+// Envelope
+$('#env').onclick=()=>{
+  $('#env').classList.add('open');
+  confetti();
+  setTimeout(()=>$('#intro').classList.add('gone'),1500);
+  play();
+};
+
+// Tabs
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button,.tab').forEach(e=>e.classList.remove('on'));
+  b.classList.add('on'); $('#t'+b.dataset.t).classList.add('on');
+  window.scrollTo(0,0);
+});
+
+// Foto: dibaca dari folder foto/ (1.jpg sampai 10.jpg). Hanya pemilik repo yang bisa menambah foto.
+const EXT=['jpg','jpeg','png','webp'];
+const found=Array(10).fill(null); let pending=10;
+function find(n,k,cb){
+  if(k>=EXT.length)return cb(null);
+  const src='foto/'+n+'.'+EXT[k], im=new Image();
+  im.onload=()=>cb(src); im.onerror=()=>find(n,k+1,cb); im.src=src;
+}
+function render(){
+  const g=$('#grid'); g.innerHTML='';
+  const list=found.filter(Boolean);
+  if(!list.length){g.textContent='Foto segera hadir 💕';return;}
+  list.forEach((src,i)=>{
+    const d=document.createElement('div'); d.className='slot has';
+    const im=new Image(); im.src=src; im.alt='Foto '+(i+1); d.appendChild(im);
+    d.onclick=()=>{$('#lbImg').src=src;$('#lb').classList.add('on');};
+    g.appendChild(d);
+  });
+}
+for(let n=1;n<=10;n++)find(n,0,src=>{found[n-1]=src;if(--pending===0)render();});
+$('#lb').onclick=()=>$('#lb').classList.remove('on');
+
+// Lagu: file lagu.mp3 di folder yang sama
+const audio=new Audio('lagu.mp3'); audio.loop=true;
+audio.onerror=()=>{$('#play').style.display='none';$('#songPlay').style.display='none';};
+function play(){audio.play().then(()=>$('#play').textContent='❚❚').catch(()=>{});}
+function toggle(){if(audio.paused)play(); else{audio.pause();$('#play').textContent='♪';}}
+$('#play').onclick=toggle; $('#songPlay').onclick=toggle;
+
+// Confetti
+const cv=$('#cv'),cx=cv.getContext('2d');let P=[],run=false;
+function size(){cv.width=innerWidth;cv.height=innerHeight;} size(); addEventListener('resize',size);
+function confetti(){
+  const c=['#e8587f','#ffd1df','#ffb347','#7ed6c1','#a78bfa','#fff'];
+  for(let i=0;i<140;i++)P.push({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-.5)*14,vy:Math.random()*-14-3,s:Math.random()*7+4,c:c[i%c.length],r:Math.random()*6});
+  if(!run){run=true;loop();}
+}
+function loop(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  P.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=.2;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);cx.restore();});
+  P=P.filter(p=>p.y<cv.height+20);
+  if(P.length)requestAnimationFrame(loop);else{run=false;cx.clearRect(0,0,cv.width,cv.height);}
+}
+$('#cf1').onclick=$('#cf2').onclick=confetti;
+</script>
+</body>
+</html>
